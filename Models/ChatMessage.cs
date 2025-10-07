@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using DevAssistant.Helpers;
 
 namespace DevAssistant.Models
 {
@@ -10,6 +6,9 @@ namespace DevAssistant.Models
     {
         public string Content { get; set; } = string.Empty;
         public bool IsUser { get; set; }
-        public DateTime Timestamp { get; set; } = DateTime.Now;
+
+        // Converts AI Markdown to HTML for WebView rendering
+        public string HtmlContent =>
+            IsUser ? Content : MarkdownToHtml.Convert(Content);
     }
 }

@@ -1,25 +1,31 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using DevAssistant.Services;
+using DevAssistant.ViewModels;
+using Microsoft.Extensions.Configuration;
 
-namespace DevAssistant
+namespace DevAssistant;
+
+public static class MauiProgram
 {
-    public static class MauiProgram
+    public static MauiApp CreateMauiApp()
     {
-        public static MauiApp CreateMauiApp()
-        {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
+        var builder = MauiApp.CreateBuilder();
 
-#if DEBUG
-    		builder.Logging.AddDebug();
-#endif
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+            });
 
-            return builder.Build();
-        }
+        // Load user secrets (contains your AzureOpenAI endpoint, key, and deployment name)
+        builder.Configuration.AddUserSecrets<App>();
+
+        // ✅ Register application services
+        builder.Services.AddSingleton<LlmService>();      // no parameters, reads from secrets.json
+        builder.Services.AddSingleton<ChatViewModel>();   // depends on LlmService
+        builder.Services.AddSingleton<MainPage>();        // depends on ChatViewModel
+
+        return builder.Build();
     }
 }
